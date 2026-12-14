@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catur Refleksi BK</title>
+<meta name="claude:search" content="Gim catur dua pemain dengan pertanyaan refleksi bimbingan konseling di setiap kotak. Pemain bergantian di satu perangkat, menjawab saat bidak mendarat, lalu melihat rangkuman. Bisa juga disebut catur BK atau catur refleksi emosi.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef4f2;--card:#fff;--ink:#17323a;--mut:#546e74;--line:#c5d6d1;--acc:#a8355c;--on:#fff;--l:#dbe8e0;--d:#6f9a8d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10242a;--card:#193239;--ink:#e6f1ee;--mut:#a3bcbb;--line:#35545b;--acc:#f090ae;--on:#2a0d18;--l:#b7cdc2;--d:#4f786d}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}h1,h2{font-family:'Baloo 2',sans-serif;line-height:1.2;margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0}
+button{font:700 15px Nunito,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;margin:4px 4px 4px 0;cursor:pointer}
+button.p{background:var(--acc);color:var(--on);border-color:var(--acc)}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--acc)}
+.lanes{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}.lanes button{margin:0;padding:6px 0;border-radius:8px}
+.sel{box-shadow:inset 0 0 0 3px var(--acc)}
+#board{display:grid;grid-template-columns:repeat(8,1fr);border:4px solid var(--ink);border-radius:6px;overflow:hidden}
+#board button{aspect-ratio:1;margin:0;padding:0;border:0;border-radius:0;position:relative;font:min(9.5vw,46px)/1 serif;background:var(--l);min-width:0}
+#board button.dk{background:var(--d)}
+.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 3px #000}.b{color:#14181a;text-shadow:0 0 2px #fff}
+#board .sel{box-shadow:inset 0 0 0 4px var(--acc)}
+.to::after{content:"";position:absolute;inset:38%;border-radius:50%;background:#a8355c}
+.seen::before{content:"✓";position:absolute;right:2px;top:1px;font:700 10px Nunito;color:#10242a}
+small{color:var(--mut)}input[type=checkbox]{width:auto}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const RAW={w:`Kalau suasana hatimu hari ini jadi cuaca, cuacanya apa?|Emosi apa yang paling sering mampir minggu ini?|Apa tanda di tubuhmu saat mulai gugup?|Hal kecil apa yang belakangan membuatmu senang?|Situasi seperti apa yang biasanya membuatmu kesal?|Emosi mana yang paling mudah kamu ceritakan ke orang lain?|Pernahkah kamu terlihat marah padahal merasakan hal lain? Apa itu?|Kalau emosimu saat ini bisa bicara, apa yang ingin ia sampaikan?
+Hal apa di kelas yang paling mudah membuatmu cemas?|Bagaimana perasaanmu saat pendapatmu dipotong?|Apa pengaruh kurang tidur pada suasana hatimu?|Komentar seperti apa yang mudah membuatmu tersinggung?|Apa yang kamu rasakan saat tugas menumpuk?|Kapan menunggu terasa paling menyebalkan bagimu?|Bagaimana media sosial memengaruhi perasaanmu?|Apa pemicu emosimu yang baru kamu sadari belakangan ini?
+Apa yang biasanya kamu lakukan untuk menenangkan diri?|Coba tarik napas pelan tiga kali. Apa yang berubah?|Lagu atau suara apa yang membantumu lebih tenang?|Tempat mana yang membuatmu merasa nyaman?|Kalimat apa yang ingin kamu dengar saat panik?|Gerakan atau olahraga apa yang membantu melepas kesalmu?|Bagaimana caramu memberi jeda sebelum membalas pesan yang menjengkelkan?|Cara menenangkan diri apa yang ingin kamu coba minggu ini?
+Bagaimana caramu biasanya menunjukkan rasa senang?|Coba lengkapi: “Aku merasa kesal ketika…”|Apa yang membuatmu memilih diam saat sedang tidak nyaman?|Bagaimana caramu mengatakan “tidak” tanpa menyakiti?|Cara apa yang enak untuk memberi tahu teman bahwa kamu butuh waktu sendiri?|Apa yang membuatmu merasa aman untuk bercerita?|Apresiasi apa yang ingin kamu sampaikan kepada seorang teman?|Bagaimana caramu meminta maaf setelah terbawa emosi?
+Apa tanda temanmu mungkin sedang sedih?|Apa yang bisa kamu katakan saat teman kecewa dengan nilainya?|Bagaimana rasanya ketika ada yang benar-benar mendengarkanmu?|Apa yang membuat seseorang enak diajak bercerita?|Saat temanmu marah, apa yang sebaiknya kamu hindari?|Bagaimana caramu menemani tanpa harus memberi nasihat?|Pernahkah kamu salah menebak perasaan orang? Apa pelajarannya?|Kapan sebaiknya kita mengajak orang dewasa tepercaya untuk membantu teman?
+Apa hal pertama yang kamu lakukan saat berselisih dengan teman?|Kalimat apa yang bisa mendinginkan suasana saat debat memanas?|Bagaimana caramu tahu bahwa kamu butuh jeda dulu?|Apa yang kamu rasakan saat tidak diajak dalam suatu kegiatan?|Bagaimana caramu menegur teman yang bercandanya keterlaluan?|Apa yang membantumu memaafkan?|Bagaimana caramu menyikapi pesan singkat yang terasa ketus?|Apa batasan yang ingin kamu jaga dalam pertemanan?
+Hal apa yang paling banyak menyita pikiranmu minggu ini?|Bagian mana dari tugas besar yang bisa kamu mulai lebih dulu?|Apa tanda bahwa kamu sudah perlu istirahat?|Bagaimana caramu mengisi ulang energi setelah hari yang panjang?|Apa yang berada dalam kendalimu saat menghadapi ujian?|Apa yang bisa kamu lakukan saat merasa terlalu banyak tuntutan?|Kebiasaan apa yang ingin kamu kurangi karena membuatmu makin penat?|Siapa yang bisa kamu mintai bantuan saat beban terasa berat?
+Kemajuan kecil apa dalam mengelola emosi yang patut kamu hargai?|Apa yang kamu pelajari dari satu momen sulit yang sudah berlalu?|Kekuatan apa dalam dirimu yang membantumu saat keadaan tidak mudah?|Kalau kesal lagi nanti, apa yang ingin kamu lakukan secara berbeda?|Apa yang ingin kamu katakan pada dirimu setahun lalu?|Kebiasaan baik apa yang ingin kamu bangun?|Siapa yang bisa mendukungmu menjalankan kebiasaan itu?|Apa satu hal dari permainan ini yang ingin kamu bawa pulang?`,
+b:`Warna apa yang cocok dengan perasaanmu sekarang, dan kenapa?|Kapan terakhir kali kamu merasa benar-benar tenang?|Bagian tubuh mana yang terasa tegang saat kamu kesal?|Apa yang biasanya membuatmu bersemangat?|Saat kecewa, apa hal pertama yang ingin kamu lakukan?|Emosi apa yang menurutmu paling sulit dikenali?|Bagaimana temanmu bisa tahu kalau kamu sedang tidak baik-baik saja?|Apa bedanya “capek” dan “sedih” menurut pengalamanmu?
+Suara atau suasana apa yang membuatmu tidak nyaman?|Apa yang kamu rasakan saat rencana mendadak berubah?|Apa pengaruh rasa lapar pada kesabaranmu?|Bagaimana perasaanmu saat dibandingkan dengan orang lain?|Apa yang muncul di pikiranmu menjelang ujian?|Saat kerja kelompok, apa yang paling menguji emosimu?|Waktu mana dalam sehari kamu paling mudah kesal?|Pikiran apa yang sering membuat perasaanmu makin berat?
+Aktivitas sederhana apa yang membuat pikiranmu lebih ringan?|Sebutkan tiga benda yang kamu lihat sekarang. Bagaimana rasanya fokus ke sana?|Apakah menulis atau menggambar membantumu? Ceritakan.|Siapa yang kehadirannya membuatmu merasa tenang?|Apa yang akan kamu katakan pada teman yang sedang gugup?|Apa yang membantumu tidur saat pikiran sedang ramai?|Saat mulai emosi di kelas, apa yang bisa kamu lakukan?|Cara apa yang ternyata kurang membantumu menenangkan diri?
+Ekspresi wajah apa yang paling sering kamu tunjukkan?|Coba lengkapi: “Aku merasa dihargai ketika…”|Lebih mudah mana bagimu: bicara, menulis, atau lewat karya? Kenapa?|Bagaimana caramu menyampaikan bahwa kamu tidak setuju?|Apa kalimat yang baik untuk meminta bantuan?|Reaksi seperti apa yang kamu harapkan saat bercerita?|Pernahkah pesanmu disalahartikan? Apa yang bisa membuatnya lebih jelas?|Ungkapan terima kasih apa yang belum sempat kamu sampaikan?
+Kebaikan kecil apa yang pernah membuat harimu lebih baik?|Bagaimana perasaan murid baru di hari pertamanya, menurutmu?|Apa bedanya mendengarkan dan sekadar menunggu giliran bicara?|Apa yang bisa kamu lakukan saat melihat teman sendirian?|Bagaimana caramu bertanya kabar tanpa terkesan memaksa?|Saat berbeda pendapat, apa yang mungkin dirasakan lawan bicaramu?|Candaan seperti apa yang bisa melukai perasaan?|Bagaimana caramu menjaga diri saat mendengarkan cerita yang berat?
+Menurutmu, apa ciri pertemanan yang sehat?|Bagaimana perasaanmu setelah masalah dengan teman selesai?|Apa bedanya tegas dan kasar?|Saat merasa iri, apa yang bisa kamu lakukan dengan perasaan itu?|Bagaimana caramu bersikap ketika dua temanmu berselisih?|Kapan menurutmu waktu yang tepat untuk membicarakan masalah?|Apa yang bisa kamu lakukan jika permintaan maafmu belum diterima?|Coba susun satu kalimat “Aku merasa… saat… karena…”.
+Kalau stresmu diberi angka 1–10 hari ini, berapa, dan apa sebabnya?|Bagaimana caramu membagi waktu antara belajar dan bersantai?|Apa yang berubah pada tidur atau makanmu saat sedang banyak pikiran?|Hobi apa yang membuatmu lupa waktu dengan cara yang menyenangkan?|Apa hal di luar kendalimu yang boleh coba kamu lepaskan?|Bagaimana caramu menghadapi rasa ingin menunda?|Kalimat penyemangat apa yang bisa kamu ucapkan pada diri sendiri?|Apa satu perubahan kecil yang bisa membuat besok lebih ringan?
+Sifat apa pada dirimu yang kamu sukai?|Kapan kamu berhasil tetap tenang padahal situasinya menantang?|Apa arti “tidak apa-apa merasa sedih” bagimu?|Apa rencanamu “kalau aku merasa …, maka aku akan …”?|Harapan apa yang membuatmu bersemangat?|Kebaikan apa yang ingin kamu berikan pada dirimu minggu ini?|Apa yang kamu pahami tentang emosimu setelah permainan ini?|Beri nama untuk versi dirimu yang paling tenang. Apa yang ia lakukan?`};
+
+const draft=c=>RAW[c].split('\n').map(x=>x.split('|'));
+const KEY='catur-bk-v1',F='abcdefgh';
+const fresh=()=>({view:'setup',topic:'Regulasi Emosi',fmt:'Antar-Siswa',names:{w:'',b:''},Q:{w:draft('w'),b:draft('b')},col:'w',lane:0,ok:false});
+let S=fresh(),sel=-1,arm=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.Q)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sq=i=>F[i%8]+((i>>3)+1);
+const nm=c=>S.names[c]||(c=='w'?'Putih':'Hitam');
+const col=p=>!p?'':p==p.toUpperCase()?'w':'b';
+const other=c=>c=='w'?'b':'w';
+
+function attacked(b,s,by){
+  const f=s%8,r=s>>3,is=(x,y,t)=>x>=0&&x<8&&y>=0&&y<8&&col(b[y*8+x])==by&&t.includes(b[y*8+x].toLowerCase());
+  const pr=by=='w'?r-1:r+1;
+  if(is(f-1,pr,'p')||is(f+1,pr,'p'))return true;
+  for(const[x,y]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])if(is(f+x,r+y,'n'))return true;
+  for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+    if(is(f+x,r+y,'k'))return true;
+    for(let i=1;i<8;i++){const X=f+x*i,Y=r+y*i;if(X<0||X>7||Y<0||Y>7)break;if(b[Y*8+X]){if(is(X,Y,x&&y?'bq':'rq'))return true;break}}
+  }
+  return false;
+}
+function pseudo(G,i){
+  const b=G.b,p=b[i],c=col(p),t=p.toLowerCase(),f=i%8,r=i>>3,out=[];
+  const add=(x,y)=>{if(x<0||x>7||y<0||y>7)return false;const j=y*8+x;if(col(b[j])==c)return false;out.push(j);return !b[j]};
+  if(t=='p'){
+    const d=c=='w'?1:-1,y=r+d;
+    if(y>=0&&y<8){
+      if(!b[y*8+f]){out.push(y*8+f);if(r==(c=='w'?1:6)&&!b[(r+2*d)*8+f])out.push((r+2*d)*8+f)}
+      for(const x of[f-1,f+1])if(x>=0&&x<8){const j=y*8+x;if(col(b[j])==other(c)||j==G.ep)out.push(j)}
+    }
+  }else if(t=='n'){for(const[x,y]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(f+x,r+y)}
+  else{
+    const dirs=[];if(t!='b')dirs.push([1,0],[-1,0],[0,1],[0,-1]);if(t!='r')dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
+    for(const[x,y]of dirs)for(let n=1;n<(t=='k'?2:8);n++)if(!add(f+x*n,r+y*n))break;
+    const h=c=='w'?0:56,o=other(c),R=c=='w'?'R':'r';
+    if(t=='k'&&i==h+4&&!attacked(b,i,o)){
+      if(G.cr.includes(c=='w'?'K':'k')&&b[h+7]==R&&!b[h+5]&&!b[h+6]&&!attacked(b,h+5,o))out.push(h+6);
+      if(G.cr.includes(c=='w'?'Q':'q')&&b[h]==R&&!b[h+1]&&!b[h+2]&&!b[h+3]&&!attacked(b,h+3,o))out.push(h+2);
+    }
+  }
+  return out;
+}
+function apply(G,a,z){
+  const b=G.b.slice(),p=b[a],c=col(p),t=p.toLowerCase();
+  if(t=='p'&&z==G.ep)b[z+(c=='w'?-8:8)]='';
+  b[z]=p;b[a]='';
+  if(t=='k'&&Math.abs(z-a)==2){const rf=z>a?a+3:a-4,rt=(a+z)/2;b[rt]=b[rf];b[rf]=''}
+  if(t=='p'&&(z>55||z<8)){const q=G.promo||'q';b[z]=c=='w'?q.toUpperCase():q}
+  let cr=G.cr;
+  for(const[s,k]of[[4,'KQ'],[60,'kq'],[0,'Q'],[7,'K'],[56,'q'],[63,'k']])if(a==s||z==s)for(const x of k)cr=cr.replace(x,'');
+  return{b,cr,ep:t=='p'&&Math.abs(z-a)==16?(a+z)/2:-1};
+}
+const inCheck=(b,c)=>attacked(b,b.indexOf(c=='w'?'K':'k'),other(c));
+const legal=(G,i)=>pseudo(G,i).filter(j=>!inCheck(apply(G,i,j).b,col(G.b[i])));
+
+function start(){
+  const b=Array(64).fill('');
+  [...'RNBQKBNR'].forEach((p,i)=>{b[i]=p;b[8+i]='P';b[48+i]='p';b[56+i]=p.toLowerCase()});
+  Object.assign(S,{view:'game',G:{b,cr:'KQkq',ep:-1},turn:'w',tok:{w:2,b:2},seen:{},log:[],pend:null,moves:0});
+  sel=-1;go();
+}
+const go=()=>{save();render()};
+const count=c=>S.Q[c].flat().filter(x=>x.trim()).length;
+const dupes=c=>64-new Set(S.Q[c].flat().map(x=>x.trim().toLowerCase())).size;
+const ready=()=>['w','b'].every(c=>count(c)==64&&!dupes(c));
+const status=()=>['w','b'].map(c=>`${c=='w'?'⚪ Putih':'⚫ Hitam'} <b>${count(c)}/64</b>${dupes(c)?' (ada pertanyaan kembar)':''}`).join('<br>');
+
+function setup(){
+  return `<h1>Catur Refleksi BK</h1><p>Siapkan sesi, periksa pertanyaan, lalu mainkan bergantian di perangkat ini.</p>
+  <div class="card">
+  <label>Topik<input id="topic" value="${esc(S.topic)}"></label>
+  <label>Format<select id="fmt">${['Antar-Siswa','Siswa vs Guru BK'].map(x=>`<option${x==S.fmt?' selected':''}>${x}</option>`).join('')}</select></label>
+  <label>Nama pemain Putih<input id="nw" value="${esc(S.names.w)}"></label>
+  <label>Nama pemain Hitam<input id="nb" value="${esc(S.names.b)}"></label></div>
+  <div class="card"><h2>128 pertanyaan</h2><p id="st">${status()}</p>
+  <button data-col="w" class="${S.col=='w'?'sel':''}">Putih</button><button data-col="b" class="${S.col=='b'?'sel':''}">Hitam</button>
+  <div class="lanes">${[...F].map((x,i)=>`<button data-lane="${i}" class="${S.lane==i?'sel':''}">${x}</button>`).join('')}</div>
+  ${S.Q[S.col][S.lane].map((q,i)=>`<label>${F[S.lane]}${i+1}<textarea rows="2" data-q="${i}">${esc(q)}</textarea></label>`).join('')}
+  <button data-act="draft">${arm=='draft'?'Ketuk lagi: ganti semua dengan draf':'Kembalikan draf awal'}</button></div>
+  <label><input type="checkbox" id="ok"${S.ok?' checked':''}> Saya sudah memeriksa dan menyetujui pertanyaannya</label>
+  <p><button class="p" id="go" data-act="start"${ready()&&S.ok?'':' disabled'}>Mulai permainan</button>
+  ${S.G?'<button data-act="back">Lanjutkan permainan tersimpan</button>':''}</p>
+  <small>Kesepakatan: cerita tidak dibawa ke luar, dengarkan tanpa menertawakan atau menilai, dan hal yang menyangkut keselamatan disampaikan ke Guru BK.</small>`;
+}
+function pendingCard(){
+  const P=S.pend,c=P.c,again=S.seen[c+P.s];
+  return `<div class="card" id="ask"><h2>${esc(nm(c))} di ${sq(P.s)}</h2>
+  <p style="font-size:19px"><b>${esc(S.Q[c][P.q%8][P.q>>3])}</b></p>
+  ${again?'<p><small>Kotak ini sudah pernah dibahas. Boleh dilewati tanpa token.</small></p>':''}
+  <textarea id="note" rows="3" placeholder="Poin refleksi (opsional, tersimpan di perangkat ini)">${esc(P.note)}</textarea>
+  <button class="p" data-act="done">${again?'Selesai dibahas lanjut':'Sudah dijawab'}</button>
+  ${again?'<button data-act="free">Lewati</button>':`<button data-act="skip"${S.tok[c]?'':' disabled'}>Lewati (1 token)</button><button data-act="swap"${S.tok[c]?'':' disabled'}>Ganti pertanyaan (1 token)</button>`}</div>`;
+}
+function game(){
+  const G=S.G,t=S.turn,any=G.b.some((p,i)=>col(p)==t&&legal(G,i).length),chk=inCheck(G.b,t);
+  const msg=!any?(chk?`Skakmat. ${esc(nm(other(t)))} menang.`:'Remis (stalemate).'):`Giliran <b>${esc(nm(t))}</b> (${t=='w'?'Putih':'Hitam'})${chk?', sedang skak':''}`;
+  const to=sel>=0?legal(G,sel):[];
+  let cells='';
+  for(let r=7;r>=0;r--)for(let f=0;f<8;f++){
+    const i=r*8+f,p=G.b[i];
+    cells+=`<button data-sq="${i}" aria-label="${sq(i)} ${p}" class="${(r+f)%2?'':'dk'} ${col(p)} ${i==sel?'sel':''} ${to.includes(i)?'to':''} ${S.seen['w'+i]||S.seen['b'+i]?'seen':''}">${p?{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}[p.toLowerCase()]+'\uFE0E':''}</button>`;
+  }
+  return `<p>${S.pend?'Jawab dulu pertanyaannya, ya.':msg}</p>${S.pend?pendingCard():''}<div id="board">${cells}</div>
+  <p>Token Putih: <b>${S.tok.w}</b>, token Hitam: <b>${S.tok.b}</b></p>
+  <label>Promosi pion menjadi<select id="promo">${[['q','Menteri'],['r','Benteng'],['b','Gajah'],['n','Kuda']].map(([v,n])=>`<option value="${v}"${G.promo==v?' selected':''}>${n}</option>`).join('')}</select></label>
+  <button data-act="sum">Rangkuman</button><button data-act="setup">Pengaturan</button>`;
+}
+function summary(){
+  return `Debriefing Catur Refleksi BK\nTopik: ${S.topic} (${S.fmt})\nPemain: ${nm('w')} dan ${nm('b')}\nLangkah: ${S.moves}\n\n`+
+  (S.log.map(l=>`${nm(l.c)}, ${l.sq} [${l.st}]\n${l.q}${l.note?'\nCatatan: '+l.note:''}`).join('\n\n')||'Belum ada pertanyaan yang dibahas.')+
+  `\n\nBahan diskusi penutup:\n1. Emosi apa yang paling sering muncul hari ini?\n2. Cara menenangkan diri mana yang ingin dicoba?\n3. Siapa yang bisa dihubungi kalau butuh bantuan?`;
+}
+function render(){
+  $('app').innerHTML=S.view=='setup'?setup():S.view=='game'?game():
+  `<h1>Rangkuman</h1><textarea id="sum" rows="18" readonly>${esc(summary())}</textarea><button class="p" data-act="copy">Salin rangkuman</button><button data-act="back">Kembali ke papan</button>`;
+}
+function record(st){
+  const P=S.pend;
+  S.log.push({c:P.c,sq:sq(P.s),q:S.Q[P.c][P.q%8][P.q>>3],note:P.note.trim(),st});
+  if(st=='dibahas')S.seen[P.c+P.s]=1;
+  S.pend=null;
+}
+document.addEventListener('click',e=>{
+  const x=e.target.closest('button');if(!x)return;const d=x.dataset,a=d.act;
+  if(a!='draft')arm=false;
+  if(d.col){S.col=d.col;go()}
+  else if(d.lane){S.lane=+d.lane;go()}
+  else if(d.sq){
+    if(S.pend){$('ask').scrollIntoView({behavior:'smooth'});return}
+    const i=+d.sq,G=S.G;
+    if(sel>=0&&legal(G,sel).includes(i)){
+      const c=S.turn;Object.assign(G,apply(G,sel,i));S.turn=other(c);S.moves++;sel=-1;
+      S.pend={c,s:i,q:i,note:''};go();$('ask').scrollIntoView({behavior:'smooth'});
+    }else{sel=col(G.b[i])==S.turn?i:-1;render()}
+  }
+  else if(a=='start')start();
+  else if(a=='draft'){if(arm){S.Q={w:draft('w'),b:draft('b')};arm=false;go()}else{arm='draft';render()}}
+  else if(a=='done'){record('dibahas');go()}
+  else if(a=='free'){S.pend=null;go()}
+  else if(a=='skip'){S.tok[S.pend.c]--;record('dilewati');go()}
+  else if(a=='swap'){
+    const P=S.pend;let pool=[...Array(64).keys()].filter(i=>i!=P.q&&!S.seen[P.c+i]);
+    if(pool.length){S.tok[P.c]--;P.q=pool[Math.random()*pool.length|0];P.note='';go()}
+  }
+  else if(a=='sum'){S.view='sum';go()}
+  else if(a=='setup'){S.view='setup';go()}
+  else if(a=='back'){S.view='game';go()}
+  else if(a=='copy'){const t=$('sum');t.select();try{navigator.clipboard.writeText(t.value).then(()=>x.textContent='Tersalin',()=>x.textContent='Teks dipilih, salin manual')}catch(err){x.textContent='Teks dipilih, salin manual'}}
+});
+document.addEventListener('input',e=>{
+  const t=e.target,v=t.value;
+  if(t.id=='topic')S.topic=v;else if(t.id=='fmt')S.fmt=v;
+  else if(t.id=='nw')S.names.w=v;else if(t.id=='nb')S.names.b=v;
+  else if(t.id=='note')S.pend.note=v;else if(t.id=='promo')S.G.promo=v;
+  else if(t.id=='ok')S.ok=t.checked;
+  else if(t.dataset.q){S.Q[S.col][S.lane][+t.dataset.q]=v;S.ok=false;$('ok').checked=false}
+  if($('go')){$('st').innerHTML=status();$('go').disabled=!(ready()&&S.ok)}
+  save();
+});
+render();
+</script>
+</body>
+</html>
